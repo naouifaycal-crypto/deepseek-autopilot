@@ -28,6 +28,15 @@ What you **do** get: an agent that no longer loses its place when context fills 
 
 ---
 
+## Download
+
+- **Skill only (zip):** [`deepseek-autopilot-skill-v1.0.0.zip`](https://github.com/naouifaycal-crypto/deepseek-autopilot/releases/download/v1.0.0/deepseek-autopilot-skill-v1.0.0.zip) — `SKILL.md` only, works standalone (the agent maintains `.autopilot/state.json` itself).
+- **Full package (zip):** [`deepseek-autopilot-v1.0.0.zip`](https://github.com/naouifaycal-crypto/deepseek-autopilot/releases/download/v1.0.0/deepseek-autopilot-v1.0.0.zip) — skill + plugin + installer + example config.
+- **Raw `SKILL.md`:** [`skills/deepseek-autopilot/SKILL.md`](https://raw.githubusercontent.com/naouifaycal-crypto/deepseek-autopilot/main/skills/deepseek-autopilot/SKILL.md)
+- All releases: <https://github.com/naouifaycal-crypto/deepseek-autopilot/releases>
+
+---
+
 ## Install
 
 1. Clone this repo next to (or inside) your project:
