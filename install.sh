@@ -14,9 +14,9 @@ else
   base="$(pwd)/.opencode"
 fi
 
-mkdir -p "$base/skills/deepseek-autopilot" "$base/plugin"
+mkdir -p "$base/skills/deepseek-autopilot" "$base/plugins"
 cp "$root/skills/deepseek-autopilot/SKILL.md" "$base/skills/deepseek-autopilot/SKILL.md"
-cp "$root/plugin/autopilot.ts" "$base/plugin/autopilot.ts"
+cp "$root/plugin/autopilot/index.ts" "$base/plugins/autopilot.ts"
 
-echo "Installed skill + plugin into: $base"
-echo "Restart opencode, then ask for autopilot (e.g. 'autopilot: all tests pass')."
+echo "Installed skill + OpenCode V2 plugin into: $base"
+echo "Requires OpenCode 2.x (tested on 2.6.0). Restart opencode, then ask for autopilot (e.g. 'autopilot: all tests pass')."

@@ -14,7 +14,7 @@
   "tool_output": { "max_lines": 200, "max_bytes": 8192 }
 
   // After `sh install.sh`, the plugin and skill in .opencode/ are auto-discovered.
-  // If you did NOT copy them into .opencode/, point at this repo instead:
-  // ,"skills": { "paths": ["./deepseek-autopilot/skills"] }
-  // ,"plugin": ["./deepseek-autopilot/plugin/autopilot.ts"]
+  // If you did NOT copy them into .opencode/, point at this repo instead (OpenCode 2.x):
+  // ,"skills": ["./deepseek-autopilot/skills"]
+  // ,"plugins": ["./deepseek-autopilot/plugin/autopilot"]
 }

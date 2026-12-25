@@ -23,8 +23,8 @@ Context can be compacted or the session restarted — the file survives.
 ## Prerequisites
 
 - Model: `opencode/deepseek-v4.1-flash-free` (free, 200k context) or another DeepSeek route. If the user has a paid route like `opencode/deepseek-v4.1-flash`, it has a larger context window; switching models increases usable context.
-- Plugin (recommended): `autopilot.ts` provides `autopilot_start`, `autopilot_checkpoint`, `autopilot_stop`, `autopilot_status`, and the auto-continue loop.
-- **Without the plugin** the loop still works: read/write `.autopilot/state.json` yourself with the file tools and keep going in the same turn until the goal is done or a real blocker appears. Tell the user the plugin adds automatic continuation between turns.
+- Plugin (recommended): `.opencode/plugins/autopilot.ts` (OpenCode 2.x, `@opencode/plugin`) provides `autopilot_start`, `autopilot_checkpoint`, `autopilot_stop`, `autopilot_status`, and the auto-continue loop.
+- **Without the plugin** the loop still works: read/write `.autopilot/state.json` yourself with the file tools and keep going in the same turn until the goal is done or a real blocker appears. On OpenCode 1.x, use the skill only (or the v1.0.0 release plugin).
 
 ## Start
 
@@ -74,13 +74,13 @@ You cannot change the model's context window. You can make each token go further
 - **Trim tool output yourself**: pipe long commands through `head`/`tail`/`grep`; don't ask for verbose build output unless debugging.
 - **One unit of progress per turn**: small edits + one verification command. Long monolithic turns hit output limits and get truncated.
 - **Checkpoint before big outputs**: after each verified step, write the checkpoint so compaction never loses progress.
-- **After compaction**: the plugin injects the autopilot state into the compaction prompt and auto-continues; still re-read `.autopilot/state.json` yourself and continue from `nextStep`.
+- **After compaction**: the plugin injects the autopilot state into the compaction request and auto-continues on idle; still re-read `.autopilot/state.json` yourself and continue from `nextStep`.
 - **Don't re-derive the plan**: the plan lives in the state file, not in your context.
 - **Don't paste large diffs into chat**: summarize the change and reference `file:line`.
 
 ## Failures
 
-- **Rate limit (429) / 5xx / retryable API error**: the plugin retries with backoff from the state file. If you are handling it manually: wait, then continue from `nextStep` — do not start over.
+- **Rate limit (429) / 5xx / retryable API error**: the plugin asks OpenCode to retry with backoff and, if the execution fails terminally, continues from the state file. If you are handling it manually: wait, then continue from `nextStep` — do not start over.
 - **Output truncated (`MessageOutputLengthError`)**: split the step into smaller steps, checkpoint, and continue.
 - **Context overflow**: opencode compacts automatically; after compaction re-read the state file and keep going. If the session dies, starting a new session and saying "continue the autopilot goal" is enough — the state file remains.
 - **Test/build broken by your last change**: revert or fix as the next step; record it in `notes` so it is not lost after compaction.

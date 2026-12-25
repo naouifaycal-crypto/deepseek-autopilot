@@ -12,6 +12,8 @@ Works on any project — web, mobile, backend, data, docs — because it follows
 autopilot: all tests in this repo pass
 ```
 
+> **Version 2.0.0** ports the plugin to the OpenCode V2 plugin API (`@opencode/plugin`, tested on OpenCode 2.6.0). The skill works standalone; the plugin requires OpenCode 2.x (use the v1.0.0 release if you need the old V1 plugin for OpenCode 1.x).
+
 ---
 
 ## What this actually is (no magic, no lies)
@@ -30,8 +32,8 @@ What you **do** get: an agent that no longer loses its place when context fills 
 
 ## Download
 
-- **Skill only (zip):** [`deepseek-autopilot-skill-v1.0.0.zip`](https://github.com/naouifaycal-crypto/deepseek-autopilot/releases/download/v1.0.0/deepseek-autopilot-skill-v1.0.0.zip) — `SKILL.md` only, works standalone (the agent maintains `.autopilot/state.json` itself).
-- **Full package (zip):** [`deepseek-autopilot-v1.0.0.zip`](https://github.com/naouifaycal-crypto/deepseek-autopilot/releases/download/v1.0.0/deepseek-autopilot-v1.0.0.zip) — skill + plugin + installer + example config.
+- **Skill only (zip):** [`deepseek-autopilot-skill-v2.0.0.zip`](https://github.com/naouifaycal-crypto/deepseek-autopilot/releases/download/v2.0.0/deepseek-autopilot-skill-v2.0.0.zip) — `SKILL.md` only, works standalone (the agent maintains `.autopilot/state.json` itself).
+- **Full package (zip):** [`deepseek-autopilot-v2.0.0.zip`](https://github.com/naouifaycal-crypto/deepseek-autopilot/releases/download/v2.0.0/deepseek-autopilot-v2.0.0.zip) — skill + OpenCode V2 plugin + installer + example config.
 - **Raw `SKILL.md`:** [`skills/deepseek-autopilot/SKILL.md`](https://raw.githubusercontent.com/naouifaycal-crypto/deepseek-autopilot/main/skills/deepseek-autopilot/SKILL.md)
 - All releases: <https://github.com/naouifaycal-crypto/deepseek-autopilot/releases>
 
@@ -51,7 +53,7 @@ git clone https://github.com/naouifaycal-crypto/deepseek-autopilot
 sh deepseek-autopilot/install.sh
 ```
 
-   Or globally for every project:
+   This copies the skill to `.opencode/skills/deepseek-autopilot/SKILL.md` and the plugin to `.opencode/plugins/autopilot.ts` (OpenCode V2 discovery paths). Or globally for every project:
 
 ```bash
 sh deepseek-autopilot/install.sh global
@@ -68,12 +70,12 @@ sh deepseek-autopilot/install.sh global
 }
 ```
 
-   Or, without copying files, reference the repo directly from `opencode.json`:
+   Or, without copying files, reference the repo directly from `opencode.json` (OpenCode 2.x: local plugin paths point to a directory containing `index.ts`):
 
 ```jsonc
 {
-  "skills": { "paths": ["./deepseek-autopilot/skills"] },
-  "plugin": ["./deepseek-autopilot/plugin/autopilot.ts"]
+  "skills": ["./deepseek-autopilot/skills"],
+  "plugins": ["./deepseek-autopilot/plugin/autopilot"]
 }
 ```
 
@@ -110,10 +112,9 @@ You can also just say "continue the autopilot goal" in a new session: the state 
 
 ### What the plugin adds on top of the skill
 
-- **Auto-continue on idle** — when a turn ends while the goal is active, it sends the next "continue from checkpoint" prompt (with a dedupe timer and `maxIterations` guard).
-- **Retry on failure** — on `429 / 5xx / retryable API errors`, on `MessageOutputLengthError` (output truncated → continue in smaller chunks), and on `ContextOverflowError`, it waits with exponential backoff (3s → 60s cap) and continues from the saved state.
-- **Compaction-aware** — `experimental.session.compacting` injects the goal, iteration and next step into the compaction prompt; `experimental.compaction.autocontinue` re-enters the loop after compaction.
-- **Token defaults** — sets `compaction.auto` and `tool_output` caps if you did not configure them.
+- **Auto-continue on idle** — the OpenCode V2 `experimental.idle` hook runs just before the session goes idle. When the goal is still active (and no work owned by this session is still running in the background), the plugin injects a synthetic `AUTOPILOT CONTINUE` message from the saved checkpoint without waiting for the user. The loop is capped by `maxIterations`.
+- **Retry on failure** — the `retry` hook asks OpenCode to retry active-session provider failures with exponential backoff (3s → 60s cap) for 408/409/425/429/5xx and retryable error types, up to attempt 8. If an execution still fails terminally, the plugin listens to `session.execution.failed` and schedules a continue prompt from the saved state after backoff; output-truncation and context-overflow errors get dedicated continue messages.
+- **Compaction-aware** — the `compaction` hook appends the current goal, iteration and next step to the compaction request's system instructions so the summary keeps the loop context.
 - **Log** — `.autopilot/autopilot.log` records starts, continues, retries and stops.
 
 Without the plugin the skill still works: the agent maintains `.autopilot/state.json` with the file tools and continues inside the same turn.
@@ -155,7 +156,7 @@ Rules the skill enforces to make tokens last:
 ```text
 deepseek-autopilot/
 ├── skills/deepseek-autopilot/SKILL.md   # the skill (works standalone)
-├── plugin/autopilot.ts                  # opencode plugin (auto-continue, retry, state tools)
+├── plugin/autopilot/index.ts            # OpenCode V2 plugin (auto-continue, retry, state tools)
 ├── opencode.example.jsonc               # model + context configuration example
 ├── install.sh                           # copy skill + plugin into .opencode/
 ├── LICENSE                              # MIT

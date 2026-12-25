@@ -7,6 +7,6 @@ authors:
     family-names: "Fayçal"
 license: MIT
 repository-code: "https://github.com/naouifaycal-crypto/deepseek-autopilot"
-version: "1.0.0"
+version: "2.0.0"
 date-released: 2026-12-24
-abstract: "A checkpointed autopilot skill and plugin for opencode + DeepSeek that keeps long tasks progressing across compaction, rate limits and restarts."
+abstract: "A checkpointed autopilot skill and OpenCode V2 plugin for opencode + DeepSeek that keeps long tasks progressing across compaction, rate limits and restarts."
